@@ -82,4 +82,11 @@
       ./p2p-hugepage-host-register-615.78.08.patch
     ];
   };
+  "620.73.04" = {
+    mixedGeneration = true;
+    patches = [
+      ./p2p-bar1-nvlink-shared-console-620.73.04.patch
+      ./p2p-hugepage-host-register-620.73.04.patch
+    ];
+  };
 }
