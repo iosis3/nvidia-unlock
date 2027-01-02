@@ -13,10 +13,10 @@ Subject: [PATCH] Simplified p2p mod based on the one by geohot
  6 files changed, 48 insertions(+), 21 deletions(-)
 
 diff --git a/kernel-open/nvidia/nv-pci.c b/kernel-open/nvidia/nv-pci.c
-index 037ce52..00be851 100644
+index b4994ad..a1d9a3c 100644
 --- a/kernel-open/nvidia/nv-pci.c
 +++ b/kernel-open/nvidia/nv-pci.c
-@@ -179,11 +179,11 @@ static int nv_resize_pcie_bars(struct pci_dev *pci_dev) {
+@@ -112,11 +112,11 @@ static int nv_resize_pcie_bars(struct pci_dev *pci_dev) {
      struct pci_host_bridge *host;
  #endif
  
@@ -102,7 +102,7 @@ index 8e91466..533c794 100644
          (data32 <= NV_REG_STR_RM_FORCE_P2P_TYPE_MAX))
      {
 diff --git a/src/nvidia/src/kernel/gpu/bus/arch/pascal/kern_bus_gp100.c b/src/nvidia/src/kernel/gpu/bus/arch/pascal/kern_bus_gp100.c
-index 8f9f830..900f033 100644
+index 79911f2..edd966c 100644
 --- a/src/nvidia/src/kernel/gpu/bus/arch/pascal/kern_bus_gp100.c
 +++ b/src/nvidia/src/kernel/gpu/bus/arch/pascal/kern_bus_gp100.c
 @@ -65,6 +65,11 @@ kbusCreateP2PMapping_GP100
@@ -117,7 +117,7 @@ index 8f9f830..900f033 100644
      if (FLD_TEST_DRF(_P2PAPI, _ATTRIBUTES, _CONNECTION_TYPE, _PCIE, attributes))
      {
          return kbusCreateP2PMappingForMailbox_HAL(pGpu0, pKernelBus0, pGpu1, pKernelBus1, peer0, peer1, attributes);
-@@ -643,6 +648,11 @@ kbusRemoveP2PMapping_GP100
+@@ -642,6 +647,11 @@ kbusRemoveP2PMapping_GP100
          return kbusRemoveP2PMappingForNvlink_HAL(pGpu0, pKernelBus0, pGpu1, pKernelBus1, peer0, peer1, attributes);
      }
  
@@ -130,10 +130,10 @@ index 8f9f830..900f033 100644
      {
          return kbusRemoveP2PMappingForMailbox_HAL(pGpu0, pKernelBus0, pGpu1, pKernelBus1, peer0, peer1, attributes);
 diff --git a/src/nvidia/src/kernel/rmapi/nv_gpu_ops.c b/src/nvidia/src/kernel/rmapi/nv_gpu_ops.c
-index d6f940a..f462aa1 100644
+index befefb5..644515b 100644
 --- a/src/nvidia/src/kernel/rmapi/nv_gpu_ops.c
 +++ b/src/nvidia/src/kernel/rmapi/nv_gpu_ops.c
-@@ -3851,7 +3851,8 @@ nvGpuOpsBuildExternalAllocPtes
+@@ -3883,7 +3883,8 @@ nvGpuOpsBuildExternalAllocPtes
      NvBool      isPeerSupported,
      NvBool      isBar1P2PSupported,
      NvU32       peerId,
@@ -143,7 +143,7 @@ index d6f940a..f462aa1 100644
  )
  {
      NV_STATUS               status              = NV_OK;
-@@ -4052,7 +4053,11 @@ nvGpuOpsBuildExternalAllocPtes
+@@ -4084,7 +4085,11 @@ nvGpuOpsBuildExternalAllocPtes
          if (nvFieldIsValid32(&pPteFmt->fldAtomicDisable.desc))
              nvFieldSetBool(&pPteFmt->fldAtomicDisable, !atomic, pte.v8);
  
@@ -156,7 +156,7 @@ index d6f940a..f462aa1 100644
  
          if (!isCompressedKind)
          {
-@@ -4063,7 +4068,11 @@ nvGpuOpsBuildExternalAllocPtes
+@@ -4095,7 +4100,11 @@ nvGpuOpsBuildExternalAllocPtes
          }
      }
  
@@ -169,7 +169,7 @@ index d6f940a..f462aa1 100644
      {
          FlaMemory* pFlaMemory = dynamicCast(pMemory, FlaMemory);
          nvFieldSet32(&pPteFmt->fldPeerIndex, peerId, pte.v8);
-@@ -4125,7 +4134,7 @@ nvGpuOpsBuildExternalAllocPtes
+@@ -4157,7 +4166,7 @@ nvGpuOpsBuildExternalAllocPtes
                  }
              }
          }
@@ -178,7 +178,7 @@ index d6f940a..f462aa1 100644
  
      //
      // Both memdescGetPhysAddr() and kgmmuEncodePhysAddr() have pretty high overhead.
-@@ -4323,7 +4332,8 @@ nvGpuOpsBuildExternalAllocPhysAddrs
+@@ -4355,7 +4364,8 @@ nvGpuOpsBuildExternalAllocPhysAddrs
      NvBool      isPeerSupported,
      NvBool      isBar1P2PSupported,
      NvU32       peerId,
@@ -188,7 +188,7 @@ index d6f940a..f462aa1 100644
  )
  {
      NV_STATUS               status              = NV_OK;
-@@ -4401,7 +4411,11 @@ nvGpuOpsBuildExternalAllocPhysAddrs
+@@ -4433,7 +4443,11 @@ nvGpuOpsBuildExternalAllocPhysAddrs
          return NV_ERR_BUFFER_TOO_SMALL;
  
  
@@ -201,7 +201,7 @@ index d6f940a..f462aa1 100644
      {
          FlaMemory* pFlaMemory = dynamicCast(pMemory, FlaMemory);
  
-@@ -4462,7 +4476,7 @@ nvGpuOpsBuildExternalAllocPhysAddrs
+@@ -4494,7 +4508,7 @@ nvGpuOpsBuildExternalAllocPhysAddrs
                  }
              }
          }
@@ -210,7 +210,7 @@ index d6f940a..f462aa1 100644
  
      //
      // Both memdescGetPhysAddr() and kgmmuEncodePhysAddr() have pretty high overhead.
-@@ -4546,6 +4560,7 @@ NV_STATUS nvGpuOpsGetExternalAllocPtesOrPhysAddrs(struct gpuAddressSpace *vaSpac
+@@ -4578,6 +4592,7 @@ NV_STATUS nvGpuOpsGetExternalAllocPtesOrPhysAddrs(struct gpuAddressSpace *vaSpac
      Memory *pMemory = NULL;
      PMEMORY_DESCRIPTOR pMemDesc = NULL;
      OBJGPU *pMappingGpu = NULL;
@@ -218,7 +218,7 @@ index d6f940a..f462aa1 100644
      NvU32 peerId = 0;
      NvBool isSliSupported = NV_FALSE;
      NvBool isPeerSupported = NV_FALSE;
-@@ -4699,6 +4714,8 @@ NV_STATUS nvGpuOpsGetExternalAllocPtesOrPhysAddrs(struct gpuAddressSpace *vaSpac
+@@ -4731,6 +4746,8 @@ NV_STATUS nvGpuOpsGetExternalAllocPtesOrPhysAddrs(struct gpuAddressSpace *vaSpac
                                                         &peerId);
              if (status != NV_OK)
                  goto freeGpaMemdesc;
@@ -227,7 +227,7 @@ index d6f940a..f462aa1 100644
          }
  
          //
-@@ -4787,14 +4804,15 @@ NV_STATUS nvGpuOpsGetExternalAllocPtesOrPhysAddrs(struct gpuAddressSpace *vaSpac
+@@ -4819,14 +4836,15 @@ NV_STATUS nvGpuOpsGetExternalAllocPtesOrPhysAddrs(struct gpuAddressSpace *vaSpac
                                                  isPeerSupported,
                                                  isBar1P2PSupported,
                                                  peerId,
@@ -245,7 +245,7 @@ index d6f940a..f462aa1 100644
      }
  
  freeGpaMemdesc:
-@@ -10817,7 +10835,7 @@ NV_STATUS nvGpuOpsGetChannelResourcePtes(struct gpuAddressSpace *vaSpace,
+@@ -10865,7 +10883,7 @@ NV_STATUS nvGpuOpsGetChannelResourcePtes(struct gpuAddressSpace *vaSpace,
  
      status = nvGpuOpsBuildExternalAllocPtes(pVAS, vaSpace->device->session, pMappingGpu, pMemDesc, NULL,
                                              offset, size, NV_FALSE, NV_FALSE,

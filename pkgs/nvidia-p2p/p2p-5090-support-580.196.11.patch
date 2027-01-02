@@ -25,7 +25,7 @@ index 491e2ce..0fcf6e3 100644
  
  static bool uvm_parent_gpu_supports_ats(const uvm_parent_gpu_t *parent_gpu)
 diff --git a/src/nvidia/src/kernel/gpu/mem_mgr/mem_desc.c b/src/nvidia/src/kernel/gpu/mem_mgr/mem_desc.c
-index bfde6b9..a1b2335 100644
+index 47a9b20..9fbd18f 100644
 --- a/src/nvidia/src/kernel/gpu/mem_mgr/mem_desc.c
 +++ b/src/nvidia/src/kernel/gpu/mem_mgr/mem_desc.c
 @@ -1517,7 +1517,8 @@ _memdescFreeInternal
@@ -84,10 +84,10 @@ index b8f4f25..fd0517b 100644
      iovaspaceDestroyMapping(pIOVAS, pIovaMapping);
  }
 diff --git a/src/nvidia/src/kernel/rmapi/nv_gpu_ops.c b/src/nvidia/src/kernel/rmapi/nv_gpu_ops.c
-index f462aa1..d1299ea 100644
+index 644515b..8a1b61e 100644
 --- a/src/nvidia/src/kernel/rmapi/nv_gpu_ops.c
 +++ b/src/nvidia/src/kernel/rmapi/nv_gpu_ops.c
-@@ -4008,8 +4008,13 @@ nvGpuOpsBuildExternalAllocPtes
+@@ -4040,8 +4040,13 @@ nvGpuOpsBuildExternalAllocPtes
          NvU32 ptePcfSw  = 0;
          NvU32 ptePcfHw  = 0;
  
